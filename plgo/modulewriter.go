@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	_ "embed"
 	"fmt"
 	"go/ast"
 	"go/build"
@@ -106,30 +107,10 @@ func (mw *ModuleWriter) writeUserPackage(tempPackagePath string) error {
 	return nil
 }
 
-func readPlGoSource() ([]byte, error) {
-	goPath := os.Getenv("GOPATH")
-	if goPath == "" {
-		goPath = build.Default.GOPATH // Go 1.8 and later have a default GOPATH
-	}
-	for _, goPathElement := range filepath.SplitList(goPath) {
-		rv, err := ioutil.ReadFile(filepath.Join(goPathElement, "src", "gitlab.com", "microo8", "plgo", "pl.go"))
-		if err == nil {
-			return rv, nil
-		} else if os.IsNotExist(err) {
-			continue // try the next
-		} else {
-			return nil, fmt.Errorf("Cannot read plgo package: %w", err)
-		}
-	}
-	return nil, fmt.Errorf("Package gitlab.com/microo8/plgo not installed\nplease install it with: go get -u gitlab.com/microo8/plgo/plgo")
-}
+//go:embed pl.go.src
+var plgoSource string
 
 func (mw *ModuleWriter) writeplgo(tempPackagePath string) error {
-	plgoSourceBin, err := readPlGoSource()
-	if err != nil {
-		return err
-	}
-	plgoSource := string(plgoSourceBin)
 	plgoSource = "package main\n\n" + plgoSource[12:]
 	postgresIncludeDir, err := exec.Command("pg_config", "--includedir-server").CombinedOutput()
 	if err != nil {

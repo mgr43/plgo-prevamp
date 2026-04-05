@@ -284,6 +284,14 @@ bool trigger_fired_by_truncate(TriggerEvent tg_event) {
 	return TRIGGER_FIRED_BY_TRUNCATE(tg_event);
 }
 
+static void compat_parseTypeString(const char *str, Oid *typeid, int32 *typmod) {
+    #if PG_VERSION_NUM >= 160000
+        parseTypeString(str, typeid, typmod, NULL);
+    #else
+        parseTypeString(str, typeid, typmod, false);
+    #endif
+}
+
 //{funcdec}
 */
 import "C"
@@ -620,7 +628,7 @@ func (db *DB) Prepare(query string, types []string) (*Stmt, error) {
 		for i, t := range types {
 			ct := C.CString(t)
 			defer C.free(unsafe.Pointer(ct))
-			C.parseTypeString(ct, &typeIds[i], &typmod, (C._Bool)(false))
+			C.compat_parseTypeString(ct, &typeIds[i], &typmod)
 		}
 		typeIdsP = &typeIds[0]
 	}
