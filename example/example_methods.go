@@ -6,7 +6,7 @@ import (
 	"log"
 	"strings"
 
-	"gitlab.com/microo8/plgo"
+	"github.com/mgr43/plgo/plgo"
 )
 
 //Meh prints out message to error elog
